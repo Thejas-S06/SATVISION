@@ -20,7 +20,7 @@ body{background:var(--bg);color:var(--text);font-family:Sora,system-ui,sans-seri
 main{position:relative;z-index:1;max-width:1400px;margin:0 auto}
 header{display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;gap:20px;align-items:start;margin-bottom:28px}
 .head{min-width:0;text-align:center}
-.clock{justify-self:end;align-self:start;text-align:right;background:rgba(14,20,36,.8);border:1px solid var(--line);border-radius:14px;padding:12px 22px;min-width:200px}
+.clock{justify-self:end;align-self:start;text-align:right;background:rgba(14,20,36,var(--pan,.8));border:1px solid var(--line);border-radius:14px;padding:12px 22px;min-width:200px}
 .time{font-size:clamp(36px,7vw,76px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .tlabel{font-size:12px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
 .clock.warn .time{color:var(--sun)}.clock.crit .time{color:#ff5d5d;animation:pulse 1s infinite}.clock.over .time{color:#ff5d5d}
@@ -31,9 +31,10 @@ header{display:grid;grid-template-columns:1fr minmax(0,2fr) 1fr;gap:20px;align-i
 .hostpanel button:disabled{opacity:.5}
 #hostmsg{font-size:12px;color:var(--sun);min-height:1em}
 .hostpanel small{color:var(--dim);font-size:11px}
-h1{text-shadow:0 2px 18px #000a;font-size:clamp(26px,3.6vw,48px);font-weight:800;letter-spacing:-.02em}
-.sub{text-shadow:0 1px 8px #000;color:#c3cbe0;margin:8px auto 6px;max-width:62ch;line-height:1.5}
-#status{text-shadow:0 1px 6px #000;font-size:13px;color:var(--dim);margin-bottom:0}
+h1{display:inline-block;background:rgba(14,20,36,var(--pan,.8));border:1px solid var(--line);border-radius:14px;padding:8px 30px 12px;text-shadow:0 2px 18px #000a;font-size:clamp(26px,3.6vw,48px);font-weight:800;letter-spacing:-.02em}
+.subbox{max-width:68ch;margin:10px auto 0;background:rgba(14,20,36,var(--pan,.8));border:1px solid var(--line);border-radius:14px;padding:12px 22px}
+.sub{color:#e6eaf7;line-height:1.5;margin-bottom:6px}
+#status{font-size:13px;color:#9aa6c4}
 .board{position:relative}
 .row{position:absolute;left:0;right:0;height:64px;display:grid;grid-template-columns:44px minmax(90px,1.2fr) 4fr 84px;align-items:center;gap:14px;
   padding:0 16px;background:rgba(14,20,36,.88);border:1px solid var(--line);border-radius:10px;
@@ -77,8 +78,10 @@ h1{text-shadow:0 2px 18px #000a;font-size:clamp(26px,3.6vw,48px);font-weight:800
     <div class="logo" id="logo"><img id="logoimg" alt="Logo"></div>
     <div class="head">
       <h1 id="title"></h1>
-      <p class="sub">Four damaged space photos, one score per patient out of 100. Teams are ranked by their best score on each patient, added together (400 max). Submissions close when the clock hits zero.</p>
-      <div id="status">Connecting…</div>
+      <div class="subbox">
+        <p class="sub">Four damaged space photos, one score per patient out of 100. Teams are ranked by their best score on each patient, added together (400 max). Submissions close when the clock hits zero.</p>
+        <div id="status">Connecting…</div>
+      </div>
     </div>
     <div class="clock" id="clock"><div class="time" id="time">--:--</div><div class="tlabel" id="tlabel">Waiting for the host</div></div>
   </header>
@@ -90,9 +93,10 @@ h1{text-shadow:0 2px 18px #000a;font-size:clamp(26px,3.6vw,48px);font-weight:800
 const API          = 'https://script.google.com/macros/s/AKfycbwieNmto7ygBAsCiUxy28bgUJXK2uIYB1fKruyBGpx9KcyKbmfKRy2qK1IO_cN6aIpNVA/exec';   // Apps Script web app URL (ends in /exec)
 const DURATION_MIN = 25;                  // length of the game in minutes
 const TITLE        = 'Operation Clear Vision';
-const BACKGROUND   = 'interstellar_blackhole.jpg';    // image file in this repo; '' = built-in Earth
+const BACKGROUND   = 'background.jpg';    // image file in this repo; '' = built-in Earth
 const BG_POSITION  = 'center';            // e.g. 'center', 'center top', 'left center'
-const OVERLAY      = 0.20;                // 0 = raw image, 1 = fully dark (keeps text readable)
+const PANEL_OPACITY = 0.8;                // darkness of the boxes behind the text and timer (0 to 1)
+const OVERLAY      = 0.55;                // 0 = raw image, 1 = fully dark (keeps text readable)
 const LOGO         = 'IEEE_Logo.jpeg';    // logo file in this repo; '' = no logo
 const LOGO_SIZE    = 110;                 // logo width and height in pixels
 const LOGO_OVERLAY = 0;                   // 0 = original logo, 1 = fully dark
@@ -105,6 +109,7 @@ let leader = null, lastTeams = [], state = { start: 0, end: 0 }, offset = 0, was
 
 document.getElementById('title').textContent = TITLE; document.title = TITLE;
 document.documentElement.style.setProperty('--ov', OVERLAY);
+document.documentElement.style.setProperty('--pan', PANEL_OPACITY);
 (function () {
   const lg = document.getElementById('logo'), im = document.getElementById('logoimg');
   document.documentElement.style.setProperty('--logo', LOGO_SIZE + 'px');
